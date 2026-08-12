@@ -36,7 +36,7 @@ export default function CustomButton({
       height: sizing.height,
       paddingHorizontal: sizing.paddingHorizontal,
       borderRadius: theme.radius.round,
-      opacity: isDisabled ? 0.55 : 1,
+      opacity: disabled ? 0.55 : 1,
       alignSelf: fullWidth ? 'stretch' : 'flex-start',
     },
     variant === 'secondary' && { backgroundColor: theme.colors.cardAlt },
@@ -79,7 +79,7 @@ export default function CustomButton({
         onPressOut={() => animateTo(1)}
         accessibilityRole="button"
       >
-        {variant === 'primary' && !isDisabled ? (
+        {variant === 'primary' && !disabled ? (
           <LinearGradient
             colors={theme.gradients.primary}
             start={{ x: 0, y: 0 }}

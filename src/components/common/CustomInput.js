@@ -34,7 +34,7 @@ export default function CustomInput({
           styles.inputRow,
           {
             backgroundColor: theme.colors.inputBackground,
-            borderColor: error ? theme.colors.error : isFocused ? theme.colors.primary : 'transparent',
+            borderColor: error ? theme.colors.error : isFocused ? theme.colors.primary : theme.colors.border,
             borderRadius: theme.radius.md,
             minHeight: multiline ? 100 : 52,
           },

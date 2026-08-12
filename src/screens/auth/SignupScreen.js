@@ -6,7 +6,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { useTheme } from '../../theme/ThemeProvider';
 import { signup, clearAuthError } from '../../redux/slices/authSlice';
 import { ROUTES } from '../../constants/routes';
-import { isValidEmail, isValidPhone, isValidUsername, isValidPassword, passwordsMatch } from '../../utils/validators';
+import { isValidEmail, isValidPhone, isValidPassword, passwordsMatch } from '../../utils/validators';
 import ScreenContainer from '../../components/common/ScreenContainer';
 import CustomInput from '../../components/common/CustomInput';
 import CustomButton from '../../components/common/CustomButton';
@@ -20,7 +20,6 @@ export default function SignupScreen({ navigation }) {
 
   const [form, setForm] = useState({
     fullName: '',
-    username: '',
     email: '',
     phone: '',
     password: '',
@@ -47,12 +46,16 @@ export default function SignupScreen({ navigation }) {
     dispatch(clearAuthError());
     const errors = {};
     if (form.fullName.trim().length < 2) errors.fullName = 'Enter your full name';
-    if (!isValidUsername(form.username)) errors.username = '3-20 letters, numbers, . or _';
     if (!isValidEmail(form.email)) errors.email = 'Enter a valid email';
     if (!isValidPhone(form.phone)) errors.phone = 'Enter a valid phone number';
     if (!isValidPassword(form.password)) errors.password = 'At least 8 characters';
     if (!passwordsMatch(form.password, form.confirmPassword)) errors.confirmPassword = 'Passwords do not match';
     if (!agreed) errors.agreed = 'Please accept the Terms & Conditions';
+    console.log('signup validation:', {
+      password: JSON.stringify(form.password),
+      confirmPassword: JSON.stringify(form.confirmPassword),
+      errors,
+    });
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
@@ -60,10 +63,9 @@ export default function SignupScreen({ navigation }) {
       await dispatch(
         signup({
           fullName: form.fullName,
-          username: form.username,
           email: form.email,
-          phone: form.phone,
-          avatar,
+          // phone: form.phone,
+          password: form.password
         }),
       ).unwrap();
       navigation.getParent()?.reset({ index: 0, routes: [{ name: ROUTES.MAIN }] });
@@ -94,7 +96,6 @@ export default function SignupScreen({ navigation }) {
         </Pressable>
 
         <CustomInput label="Full Name" value={form.fullName} onChangeText={update('fullName')} placeholder="Jordan Lee" icon="user" error={fieldErrors.fullName} />
-        <CustomInput label="Username" value={form.username} onChangeText={update('username')} placeholder="jordan.lee" icon="at-sign" error={fieldErrors.username} />
         <CustomInput label="Email" value={form.email} onChangeText={update('email')} placeholder="you@example.com" icon="mail" keyboardType="email-address" error={fieldErrors.email} />
         <CustomInput label="Phone Number" value={form.phone} onChangeText={update('phone')} placeholder="+1 555 123 4567" icon="phone" keyboardType="phone-pad" error={fieldErrors.phone} />
         <CustomInput label="Password" value={form.password} onChangeText={update('password')} placeholder="Create a password" icon="lock" secureTextEntry error={fieldErrors.password} />

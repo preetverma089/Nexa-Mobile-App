@@ -54,11 +54,11 @@ export const loginWithProvider = createAsyncThunk(
 
 export const signup = createAsyncThunk('auth/signup', async (payload, { rejectWithValue }) => {
   try {
-    const { user, token } = await authService.signup(payload);
-    await persistSession(user, token);
-    return { user, token };
+    const { user } = await authService.signup(payload);
+    return { user };
   } catch (err) {
-    return rejectWithValue(err.message || 'Signup failed');
+    console.log('signup failed - full backend error:', JSON.stringify(err, null, 2));
+    return rejectWithValue(err.message || err.errors || 'Signup failed');
   }
 });
 

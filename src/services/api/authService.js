@@ -1,6 +1,6 @@
 import { resolveMock } from './mockUtils';
 import { currentUser } from '../../constants/mockData';
-
+import apiClient from './client';
 const MOCK_TOKEN = 'mock-jwt-token-nexachat';
 
 export const authService = {
@@ -19,11 +19,9 @@ export const authService = {
   },
 
   async signup(payload) {
-    // const { data } = await apiClient.post('/auth/signup', payload);
-    return resolveMock({
-      user: { ...currentUser, ...payload, id: 'u0' },
-      token: MOCK_TOKEN,
-    });
+    const { data } = await apiClient.post('/api/users/registerUser', payload);
+    console.log("signup", data);
+    return data;
   },
 
   async requestOtp(identifier) {

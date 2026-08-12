@@ -9,4 +9,4 @@ export const isValidPassword = (value) => value.length >= 8;
 export const isValidUsername = (value) => /^[a-zA-Z0-9_.]{3,20}$/.test(value);
 
 export const passwordsMatch = (password, confirmPassword) =>
-  password.length > 0 && password === confirmPassword;
+  password.trim().length > 0 && password.trim() === confirmPassword.trim();
