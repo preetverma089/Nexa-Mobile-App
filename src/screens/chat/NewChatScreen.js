@@ -1,11 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, SectionList, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
 import { ROUTES } from '../../constants/routes';
-import { fetchContacts, selectContacts, startConversation } from '../../redux/slices/chatSlice';
+import { useChat } from '../../context/ChatContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import Header from '../../components/common/Header';
@@ -17,13 +15,13 @@ import Icon from '../../components/common/Icon';
 export default function NewChatScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
-  const dispatch = useDispatch();
-  const contacts = useSelector(selectContacts);
+  const { contacts, fetchContacts, startConversation } = useChat();
   const [query, setQuery] = useState('');
 
   useEffect(() => {
-    dispatch(fetchContacts());
-  }, [dispatch]);
+    fetchContacts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const sections = useMemo(() => {
     const filtered = contacts.filter(
@@ -44,7 +42,7 @@ export default function NewChatScreen() {
   }, [contacts, query]);
 
   const handleSelectContact = async (userId) => {
-    const conversation = await dispatch(startConversation(userId)).unwrap();
+    const conversation = await startConversation(userId);
     navigation.replace(ROUTES.CHAT_ROOM, { conversationId: conversation.id });
   };
 

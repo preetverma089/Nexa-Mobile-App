@@ -1,9 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Animated } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useDispatch } from 'react-redux';
 import { useTheme } from '../../theme/ThemeProvider';
-import { toggleLikePost, toggleSavePost } from '../../redux/slices/feedSlice';
+import { useFeed } from '../../context/FeedContext';
 import { formatRelativeTime, formatCount } from '../../utils/formatTime';
 import { ROUTES } from '../../constants/routes';
 import Avatar from '../common/Avatar';
@@ -13,14 +12,14 @@ import LikeBurst from './LikeBurst';
 
 export default function PostCard({ post, user, onOpenComments, onOpenShare, onOpenMore }) {
   const theme = useTheme();
-  const dispatch = useDispatch();
+  const { toggleLikePost, toggleSavePost } = useFeed();
   const navigation = useNavigation();
   const likeBurstRef = useRef(null);
   const heartScale = useRef(new Animated.Value(1)).current;
   const [imagesExpanded] = useState(true);
 
   const handleLike = () => {
-    dispatch(toggleLikePost(post.id));
+    toggleLikePost(post.id);
     Animated.sequence([
       Animated.spring(heartScale, { toValue: 1.3, useNativeDriver: true, speed: 24, bounciness: 14 }),
       Animated.spring(heartScale, { toValue: 1, useNativeDriver: true, speed: 24, bounciness: 8 }),
@@ -28,7 +27,7 @@ export default function PostCard({ post, user, onOpenComments, onOpenShare, onOp
   };
 
   const handleDoubleTap = () => {
-    if (!post.isLiked) dispatch(toggleLikePost(post.id));
+    if (!post.isLiked) toggleLikePost(post.id);
     likeBurstRef.current?.play();
   };
 
@@ -81,7 +80,7 @@ export default function PostCard({ post, user, onOpenComments, onOpenShare, onOp
             <Icon name="send" size={22} color={theme.colors.text} />
           </Pressable>
         </View>
-        <Pressable onPress={() => dispatch(toggleSavePost(post.id))} hitSlop={8}>
+        <Pressable onPress={() => toggleSavePost(post.id)} hitSlop={8}>
           <Icon
             name={post.isSaved ? 'bookmark' : 'bookmark-outline'}
             family="Ionicons"

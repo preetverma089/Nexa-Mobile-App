@@ -1,9 +1,8 @@
 import React from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
 
 import { useTheme } from '../../theme/ThemeProvider';
-import { selectSettings, toggleSetting, setSettingValue } from '../../redux/slices/settingsSlice';
+import { useSettings } from '../../context/SettingsContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import Header from '../../components/common/Header';
@@ -14,8 +13,7 @@ const FONT_SIZES = ['small', 'medium', 'large'];
 
 export default function SettingsChatScreen() {
   const theme = useTheme();
-  const dispatch = useDispatch();
-  const settings = useSelector(selectSettings);
+  const { chat, toggleSetting, setSettingValue } = useSettings();
 
   return (
     <ScreenContainer>
@@ -26,16 +24,16 @@ export default function SettingsChatScreen() {
           label="Enter to Send"
           description="Return key sends your message"
           type="toggle"
-          value={settings.chat.enterToSend}
-          onToggle={() => dispatch(toggleSetting({ group: 'chat', key: 'enterToSend' }))}
+          value={chat.enterToSend}
+          onToggle={() => toggleSetting('chat', 'enterToSend')}
         />
         <Divider inset={62} />
         <SettingsRow
           icon="download"
           label="Auto-Download Media"
           type="toggle"
-          value={settings.chat.autoDownloadMedia}
-          onToggle={() => dispatch(toggleSetting({ group: 'chat', key: 'autoDownloadMedia' }))}
+          value={chat.autoDownloadMedia}
+          onToggle={() => toggleSetting('chat', 'autoDownloadMedia')}
         />
         <Divider inset={62} />
         <SettingsRow icon="image" label="Chat Wallpaper" description="Default" onPress={() => {}} />
@@ -43,11 +41,11 @@ export default function SettingsChatScreen() {
         <Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>FONT SIZE</Text>
         <View style={styles.fontRow}>
           {FONT_SIZES.map((size) => {
-            const active = settings.chat.fontSize === size;
+            const active = chat.fontSize === size;
             return (
               <Pressable
                 key={size}
-                onPress={() => dispatch(setSettingValue({ group: 'chat', key: 'fontSize', value: size }))}
+                onPress={() => setSettingValue('chat', 'fontSize', size)}
                 style={[
                   styles.fontChip,
                   { backgroundColor: active ? theme.colors.primary : theme.colors.cardAlt },

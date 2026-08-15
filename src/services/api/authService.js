@@ -4,13 +4,10 @@ import apiClient from './client';
 const MOCK_TOKEN = 'mock-jwt-token-nexachat';
 
 export const authService = {
-  async login({ identifier, password }) {
-    // Real backend call (kept for reference / easy swap-in):
-    // const { data } = await apiClient.post('/auth/login', { identifier, password });
-    if (!identifier || !password) {
-      return resolveMock(null, { shouldFail: true, errorMessage: 'Please enter your email/phone and password.' });
-    }
-    return resolveMock({ user: currentUser, token: MOCK_TOKEN });
+  async login(payload) {
+    const { data } = await apiClient.post('/api/users/loginUser', payload);
+    console.log(data)
+    return data;
   },
 
   async loginWithProvider(provider) {

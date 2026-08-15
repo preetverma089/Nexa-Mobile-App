@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Image, Pressable, StyleSheet } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
 import { ROUTES } from '../../constants/routes';
-import { selectGroupById, leaveGroup } from '../../redux/slices/chatSlice';
-import { selectUserById } from '../../redux/slices/userSlice';
+import { useChat } from '../../context/ChatContext';
+import { useUser } from '../../context/UserContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import Header from '../../components/common/Header';
@@ -19,7 +17,8 @@ import IconButton from '../../components/common/IconButton';
 
 function MemberRow({ userId, isAdmin }) {
   const theme = useTheme();
-  const user = useSelector((state) => selectUserById(state, userId));
+  const { selectUserById } = useUser();
+  const user = selectUserById(userId);
   if (!user) return null;
   return (
     <UserCard
@@ -40,8 +39,8 @@ export default function GroupInfoScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
-  const dispatch = useDispatch();
-  const group = useSelector((state) => selectGroupById(state, route.params?.groupId));
+  const { selectGroupById, leaveGroup } = useChat();
+  const group = selectGroupById(route.params?.groupId);
   const [sheetVisible, setSheetVisible] = useState(false);
 
   if (!group) {
@@ -54,7 +53,7 @@ export default function GroupInfoScreen() {
 
   const handleLeave = async () => {
     setSheetVisible(false);
-    await dispatch(leaveGroup(group.id));
+    await leaveGroup(group.id);
     navigation.navigate(ROUTES.CHATS_TAB);
   };
 

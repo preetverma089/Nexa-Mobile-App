@@ -1,10 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
-import { useSelector } from 'react-redux';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
-import { selectFeedPosts } from '../../redux/slices/feedSlice';
-import { selectUserById } from '../../redux/slices/userSlice';
+import { useFeed } from '../../context/FeedContext';
+import { useUser } from '../../context/UserContext';
 import { ROUTES } from '../../constants/routes';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
@@ -16,8 +15,10 @@ export default function PostDetailsScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const postId = route.params?.postId;
-  const post = useSelector((state) => selectFeedPosts(state).find((p) => p.id === postId));
-  const user = useSelector((state) => (post ? selectUserById(state, post.userId) : null));
+  const { posts } = useFeed();
+  const { selectUserById } = useUser();
+  const post = posts.find((p) => p.id === postId);
+  const user = post ? selectUserById(post.userId) : null;
 
   return (
     <ScreenContainer>

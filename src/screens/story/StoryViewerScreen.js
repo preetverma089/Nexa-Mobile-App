@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
 import { View, Text, Image, Pressable, TextInput, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSelector, useDispatch } from 'react-redux';
-
-import { selectUserById } from '../../redux/slices/userSlice';
-import { markStorySeen } from '../../redux/slices/storySlice';
+import { useUser } from '../../context/UserContext';
+import { useStory } from '../../context/StoryContext';
 import { formatRelativeTime } from '../../utils/formatTime';
 import Avatar from '../../components/common/Avatar';
 import Icon from '../../components/common/Icon';
 import StoryProgressBar from '../../components/story/StoryProgressBar';
 
 export default function StoryViewerScreen({ navigation, route }) {
-  const dispatch = useDispatch();
+  const { selectUserById } = useUser();
+  const { markStorySeen } = useStory();
   const { stories = [], startIndex = 0 } = route.params || {};
   const [storyIndex, setStoryIndex] = useState(startIndex);
   const [itemIndex, setItemIndex] = useState(0);
@@ -19,7 +18,7 @@ export default function StoryViewerScreen({ navigation, route }) {
   const [reply, setReply] = useState('');
 
   const story = stories[storyIndex];
-  const user = useSelector((state) => (story ? selectUserById(state, story.userId) : null));
+  const user = story ? selectUserById(story.userId) : null;
 
   if (!story || !user) {
     return (
@@ -39,7 +38,7 @@ export default function StoryViewerScreen({ navigation, route }) {
     if (itemIndex < story.items.length - 1) {
       setItemIndex(itemIndex + 1);
     } else {
-      dispatch(markStorySeen(story.id));
+      markStorySeen(story.id);
       if (storyIndex < stories.length - 1) {
         setStoryIndex(storyIndex + 1);
         setItemIndex(0);

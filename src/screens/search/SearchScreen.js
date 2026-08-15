@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, Image, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useSelector } from 'react-redux';
 
 import { useTheme } from '../../theme/ThemeProvider';
 import { ROUTES } from '../../constants/routes';

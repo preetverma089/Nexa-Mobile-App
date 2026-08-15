@@ -2,12 +2,11 @@ import React from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { Provider } from 'react-redux';
 import { NavigationContainer } from '@react-navigation/native';
 
-import { store } from './src/redux/store';
 import RootNavigator from './src/navigation/RootNavigator';
 import { ThemeProvider, useAppTheme } from './src/theme/ThemeProvider';
+import AppProviders from './src/context/AppProviders';
 
 function AppContent() {
   const { isDark, navigationTheme } = useAppTheme();
@@ -29,13 +28,13 @@ function AppContent() {
 export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Provider store={store}>
-        <ThemeProvider>
+      <ThemeProvider>
+        <AppProviders>
           <SafeAreaProvider>
             <AppContent />
           </SafeAreaProvider>
-        </ThemeProvider>
-      </Provider>
+        </AppProviders>
+      </ThemeProvider>
     </GestureHandlerRootView>
   );
 }

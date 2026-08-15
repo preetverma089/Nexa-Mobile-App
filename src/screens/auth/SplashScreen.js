@@ -1,15 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSettings } from '../../context/SettingsContext';
 
-import { ROUTES } from '../../constants/routes';
-import { loadStoredAuth } from '../../redux/slices/authSlice';
-import { hydrateSettings } from '../../redux/slices/settingsSlice';
-
-export default function SplashScreen({ navigation }) {
-  const dispatch = useDispatch();
-  const auth = useSelector((state) => state.auth);
+// Shown by RootNavigator while auth state is hydrating from AsyncStorage.
+// RootNavigator itself decides which screen to show once hydration finishes,
+// so this component only handles the splash animation + settings hydration.
+export default function SplashScreen() {
+  const { hydrateSettings } = useSettings();
   const scale = useRef(new Animated.Value(0.7)).current;
   const opacity = useRef(new Animated.Value(0)).current;
 
@@ -19,23 +17,9 @@ export default function SplashScreen({ navigation }) {
       Animated.timing(opacity, { toValue: 1, duration: 500, useNativeDriver: true }),
     ]).start();
 
-    dispatch(loadStoredAuth());
-    dispatch(hydrateSettings());
-  }, [dispatch, scale, opacity]);
-
-  useEffect(() => {
-    if (!auth.isHydrated) return;
-    const timer = setTimeout(() => {
-      if (!auth.hasOnboarded) {
-        navigation.replace(ROUTES.ONBOARDING);
-      } else if (!auth.isAuthenticated) {
-        navigation.replace(ROUTES.AUTH);
-      } else {
-        navigation.replace(ROUTES.MAIN);
-      }
-    }, 900);
-    return () => clearTimeout(timer);
-  }, [auth.isHydrated, auth.hasOnboarded, auth.isAuthenticated, navigation]);
+    hydrateSettings();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <LinearGradient colors={['#6C63FF', '#8B5CF6']} style={styles.container}>

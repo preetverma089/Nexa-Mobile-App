@@ -14,7 +14,6 @@
     "@react-navigation/bottom-tabs": "^7.18.16",
     "@react-navigation/native": "^7.3.16",
     "@react-navigation/native-stack": "^7.18.8",
-    "@reduxjs/toolkit": "^2.12.0",
     "axios": "^1.19.0",
     "dayjs": "^1.11.21",
     "react": "19.2.3",
@@ -27,8 +26,7 @@
     "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "^4.27.0",
     "react-native-vector-icons": "^10.3.0",
-    "react-native-worklets": "^0.11.3",
-    "react-redux": "^9.3.0"
+    "react-native-worklets": "^0.11.3"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

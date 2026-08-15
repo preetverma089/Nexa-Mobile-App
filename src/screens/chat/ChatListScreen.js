@@ -1,18 +1,10 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
 import { ROUTES } from '../../constants/routes';
-import {
-  fetchConversations,
-  selectConversations,
-  selectGroupById,
-  pinConversation,
-  muteConversation,
-} from '../../redux/slices/chatSlice';
-import { selectUserById } from '../../redux/slices/userSlice';
+import { useChat } from '../../context/ChatContext';
+import { useUser } from '../../context/UserContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import SearchBar from '../../components/common/SearchBar';
@@ -24,12 +16,10 @@ import ActionSheetItem from '../../components/common/ActionSheetItem';
 import ChatCard from '../../components/chat/ChatCard';
 
 function ConversationRow({ conversation, navigation, onLongPress }) {
-  const user = useSelector((state) =>
-    conversation.type === 'direct' ? selectUserById(state, conversation.userId) : null,
-  );
-  const group = useSelector((state) =>
-    conversation.type === 'group' ? selectGroupById(state, conversation.groupId) : null,
-  );
+  const { selectGroupById } = useChat();
+  const { selectUserById } = useUser();
+  const user = conversation.type === 'direct' ? selectUserById(conversation.userId) : null;
+  const group = conversation.type === 'group' ? selectGroupById(conversation.groupId) : null;
 
   const title = conversation.type === 'group' ? group?.name : user?.fullName;
   const avatar = conversation.type === 'group' ? group?.avatar : user?.avatar;
@@ -52,15 +42,14 @@ function ConversationRow({ conversation, navigation, onLongPress }) {
 export default function ChatListScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
-  const dispatch = useDispatch();
-  const conversations = useSelector(selectConversations);
-  const status = useSelector((state) => state.chat.status);
+  const { conversations, status, fetchConversations, pinConversation, muteConversation } = useChat();
   const [query, setQuery] = useState('');
   const [sheetConversation, setSheetConversation] = useState(null);
 
   useEffect(() => {
-    dispatch(fetchConversations());
-  }, [dispatch]);
+    fetchConversations();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const sorted = useMemo(() => {
     const list = [...conversations];
@@ -118,7 +107,7 @@ export default function ChatListScreen() {
           icon="pin"
           label={sheetConversation?.isPinned ? 'Unpin chat' : 'Pin chat'}
           onPress={() => {
-            dispatch(pinConversation(sheetConversation.id));
+            pinConversation(sheetConversation.id);
             setSheetConversation(null);
           }}
         />
@@ -126,7 +115,7 @@ export default function ChatListScreen() {
           icon="bell-off"
           label={sheetConversation?.isMuted ? 'Unmute chat' : 'Mute chat'}
           onPress={() => {
-            dispatch(muteConversation(sheetConversation.id));
+            muteConversation(sheetConversation.id);
             setSheetConversation(null);
           }}
         />

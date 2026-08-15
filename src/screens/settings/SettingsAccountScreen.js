@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useDispatch } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
 import { ROUTES } from '../../constants/routes';
-import { logout } from '../../redux/slices/authSlice';
+import { useAuth } from '../../context/AuthContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import Header from '../../components/common/Header';
@@ -17,13 +15,14 @@ import CustomButton from '../../components/common/CustomButton';
 export default function SettingsAccountScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
-  const dispatch = useDispatch();
+  const { logout } = useAuth();
   const [deleteVisible, setDeleteVisible] = useState(false);
 
   const handleDeleteAccount = async () => {
     setDeleteVisible(false);
-    await dispatch(logout());
-    navigation.reset({ index: 0, routes: [{ name: ROUTES.AUTH }] });
+    await logout();
+    // No manual navigation needed - RootNavigator watches isAuthenticated
+    // and automatically swaps to the Auth stack when it flips to false.
   };
 
   return (

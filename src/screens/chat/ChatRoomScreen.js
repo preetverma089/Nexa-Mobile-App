@@ -1,20 +1,13 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
 import { launchImageLibrary } from 'react-native-image-picker';
 
 import { useTheme } from '../../theme/ThemeProvider';
 import { ROUTES } from '../../constants/routes';
-import { selectConversationById, selectGroupById, markConversationRead, selectIsTyping } from '../../redux/slices/chatSlice';
-import { selectUserById } from '../../redux/slices/userSlice';
-import {
-  fetchMessages,
-  sendMessage,
-  deleteMessage,
-  selectMessagesForConversation,
-  selectMessagesStatus,
-} from '../../redux/slices/messageSlice';
+import { useChat } from '../../context/ChatContext';
+import { useUser } from '../../context/UserContext';
+import { useMessage } from '../../context/MessageContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import Avatar from '../../components/common/Avatar';
@@ -29,7 +22,8 @@ import ChatComposer from '../../components/chat/ChatComposer';
 
 function MessageRow({ message, isGroup, onLongPress, onReply }) {
   const isOwn = message.senderId === 'u0';
-  const sender = useSelector((state) => (isGroup && !isOwn ? selectUserById(state, message.senderId) : null));
+  const { selectUserById } = useUser();
+  const sender = isGroup && !isOwn ? selectUserById(message.senderId) : null;
 
   return (
     <MessageBubble
@@ -46,18 +40,20 @@ export default function ChatRoomScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
-  const dispatch = useDispatch();
   const conversationId = route.params?.conversationId;
 
-  const conversation = useSelector((state) => selectConversationById(state, conversationId));
+  const { selectConversationById, selectGroupById, markConversationRead, selectIsTyping } = useChat();
+  const { selectUserById } = useUser();
+  const { fetchMessages, sendMessage, deleteMessage, selectMessagesForConversation, selectMessagesStatus } =
+    useMessage();
+
+  const conversation = selectConversationById(conversationId);
   const isGroup = conversation?.type === 'group';
-  const directUser = useSelector((state) =>
-    !isGroup && conversation ? selectUserById(state, conversation.userId) : null,
-  );
-  const group = useSelector((state) => (isGroup && conversation ? selectGroupById(state, conversation.groupId) : null));
-  const messages = useSelector((state) => selectMessagesForConversation(state, conversationId));
-  const status = useSelector((state) => selectMessagesStatus(state, conversationId));
-  const isTyping = useSelector((state) => selectIsTyping(state, conversationId));
+  const directUser = !isGroup && conversation ? selectUserById(conversation.userId) : null;
+  const group = isGroup && conversation ? selectGroupById(conversation.groupId) : null;
+  const messages = selectMessagesForConversation(conversationId);
+  const status = selectMessagesStatus(conversationId);
+  const isTyping = selectIsTyping(conversationId);
 
   const [replyTo, setReplyTo] = useState(null);
   const [selectedMessage, setSelectedMessage] = useState(null);
@@ -66,9 +62,10 @@ export default function ChatRoomScreen() {
 
   useEffect(() => {
     if (!conversationId) return;
-    dispatch(fetchMessages(conversationId));
-    dispatch(markConversationRead(conversationId));
-  }, [conversationId, dispatch]);
+    fetchMessages(conversationId);
+    markConversationRead(conversationId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId]);
 
   if (!conversation) {
     return (
@@ -87,19 +84,17 @@ export default function ChatRoomScreen() {
   const avatar = isGroup ? group?.avatar : directUser?.avatar;
 
   const handleSend = (text) => {
-    dispatch(
-      sendMessage({
-        conversationId,
-        type: 'text',
-        text,
-        replyTo: replyTo?.text || replyTo?.type,
-      }),
-    );
+    sendMessage({
+      conversationId,
+      type: 'text',
+      text,
+      replyTo: replyTo?.text || replyTo?.type,
+    });
     setReplyTo(null);
   };
 
   const handleSendVoice = () => {
-    dispatch(sendMessage({ conversationId, type: 'voice', duration: Math.floor(5 + Math.random() * 30) }));
+    sendMessage({ conversationId, type: 'voice', duration: Math.floor(5 + Math.random() * 30) });
   };
 
   const handlePickImage = async () => {
@@ -107,7 +102,7 @@ export default function ChatRoomScreen() {
     try {
       const result = await launchImageLibrary({ mediaType: 'photo', quality: 0.85 });
       if (!result.didCancel && result.assets?.[0]?.uri) {
-        dispatch(sendMessage({ conversationId, type: 'image', imageUrl: result.assets[0].uri }));
+        sendMessage({ conversationId, type: 'image', imageUrl: result.assets[0].uri });
       }
     } catch (e) {
       // picker unavailable
@@ -116,12 +111,12 @@ export default function ChatRoomScreen() {
 
   const handleSendDocument = () => {
     setAttachmentSheetVisible(false);
-    dispatch(sendMessage({ conversationId, type: 'document', fileName: 'Project_Brief.pdf', fileSize: '2.4 MB' }));
+    sendMessage({ conversationId, type: 'document', fileName: 'Project_Brief.pdf', fileSize: '2.4 MB' });
   };
 
   const handleSendLocation = () => {
     setAttachmentSheetVisible(false);
-    dispatch(sendMessage({ conversationId, type: 'location', locationName: 'Current Location' }));
+    sendMessage({ conversationId, type: 'location', locationName: 'Current Location' });
   };
 
   return (
@@ -202,7 +197,7 @@ export default function ChatRoomScreen() {
           label="Delete"
           destructive
           onPress={() => {
-            dispatch(deleteMessage({ conversationId, messageId: selectedMessage.id }));
+            deleteMessage({ conversationId, messageId: selectedMessage.id });
             setSelectedMessage(null);
           }}
         />

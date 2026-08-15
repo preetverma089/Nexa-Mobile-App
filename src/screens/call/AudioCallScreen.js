@@ -3,10 +3,8 @@ import { View, Text, Pressable, StyleSheet, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useSelector } from 'react-redux';
-
-import { selectConversationById } from '../../redux/slices/chatSlice';
-import { selectUserById } from '../../redux/slices/userSlice';
+import { useChat } from '../../context/ChatContext';
+import { useUser } from '../../context/UserContext';
 import Avatar from '../../components/common/Avatar';
 import Icon from '../../components/common/Icon';
 
@@ -24,8 +22,10 @@ function useCallTimer() {
 export default function AudioCallScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const conversation = useSelector((state) => selectConversationById(state, route.params?.conversationId));
-  const user = useSelector((state) => (conversation ? selectUserById(state, conversation.userId) : null));
+  const { selectConversationById } = useChat();
+  const { selectUserById } = useUser();
+  const conversation = selectConversationById(route.params?.conversationId);
+  const user = conversation ? selectUserById(conversation.userId) : null;
   const duration = useCallTimer();
   const [muted, setMuted] = useState(false);
   const [speaker, setSpeaker] = useState(false);

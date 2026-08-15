@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, TextInput, Pressable, StyleSheet } from 'react-native';
-import { useSelector, useDispatch } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
 import { feedService } from '../../services/api';
-import { incrementCommentCount } from '../../redux/slices/feedSlice';
-import { selectUserById } from '../../redux/slices/userSlice';
+import { useFeed } from '../../context/FeedContext';
+import { useUser } from '../../context/UserContext';
 import { currentUser } from '../../constants/mockData';
 import { formatRelativeTime } from '../../utils/formatTime';
 
@@ -18,7 +16,8 @@ import IconButton from '../../components/common/IconButton';
 
 function CommentRow({ comment }) {
   const theme = useTheme();
-  const user = useSelector((state) => selectUserById(state, comment.userId));
+  const { selectUserById } = useUser();
+  const user = selectUserById(comment.userId);
 
   return (
     <View style={styles.commentRow}>
@@ -37,7 +36,7 @@ function CommentRow({ comment }) {
 
 export default function CommentsScreen({ route }) {
   const theme = useTheme();
-  const dispatch = useDispatch();
+  const { incrementCommentCount } = useFeed();
   const postId = route?.params?.postId;
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +59,7 @@ export default function CommentsScreen({ route }) {
     if (!text.trim()) return;
     const comment = await feedService.addComment(postId, text.trim());
     setComments((prev) => [...prev, comment]);
-    dispatch(incrementCommentCount(postId));
+    incrementCommentCount(postId);
     setText('');
   };
 

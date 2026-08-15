@@ -5,9 +5,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../theme/ThemeProvider';
 import Icon from '../components/common/Icon';
 import Badge from '../components/common/Badge';
-import { useSelector } from 'react-redux';
-import { selectTotalUnreadCount } from '../redux/slices/chatSlice';
-import { selectUnreadNotificationCount } from '../redux/slices/notificationSlice';
+import { useChat } from '../context/ChatContext';
+import { useNotification } from '../context/NotificationContext';
 
 const ICONS = {
   HomeTab: { name: 'home', activeName: 'home' },
@@ -18,13 +17,14 @@ const ICONS = {
 
 function TabIcon({ route, focused, color }) {
   const meta = ICONS[route.name];
-  const unread = useSelector((state) =>
+  const { selectTotalUnreadCount } = useChat();
+  const { selectUnreadNotificationCount } = useNotification();
+  const unread =
     route.name === 'ChatsTab'
-      ? selectTotalUnreadCount(state)
+      ? selectTotalUnreadCount()
       : route.name === 'NotificationsTab'
-      ? selectUnreadNotificationCount(state)
-      : 0,
-  );
+      ? selectUnreadNotificationCount()
+      : 0;
 
   return (
     <View>

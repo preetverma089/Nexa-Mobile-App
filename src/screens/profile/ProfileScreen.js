@@ -1,12 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
-
 import { ROUTES } from '../../constants/routes';
 import { currentUser, posts as allPosts } from '../../constants/mockData';
-import { selectUserById, selectIsFollowing, toggleFollowUser } from '../../redux/slices/userSlice';
-import { startConversation } from '../../redux/slices/chatSlice';
+import { useUser } from '../../context/UserContext';
+import { useChat } from '../../context/ChatContext';
+import { useFeed } from '../../context/FeedContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import Header from '../../components/common/Header';
@@ -21,12 +20,14 @@ import MediaGrid from '../../components/feed/MediaGrid';
 export default function ProfileScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const dispatch = useDispatch();
   const userId = route.params?.userId;
   const isOwnProfile = !userId;
 
-  const otherUser = useSelector((state) => (userId ? selectUserById(state, userId) : null));
-  const isFollowing = useSelector((state) => (userId ? selectIsFollowing(state, userId) : false));
+  const { selectUserById, selectIsFollowing, toggleFollowUser } = useUser();
+  const { startConversation } = useChat();
+  const { posts: feedPosts } = useFeed();
+  const otherUser = userId ? selectUserById(userId) : null;
+  const isFollowing = userId ? selectIsFollowing(userId) : false;
   const user = isOwnProfile ? currentUser : otherUser;
 
   const [activeTab, setActiveTab] = useState('posts');
@@ -36,7 +37,7 @@ export default function ProfileScreen() {
     () => allPosts.filter((p) => p.userId === (isOwnProfile ? 'u0' : userId)),
     [isOwnProfile, userId],
   );
-  const savedPosts = useSelector((state) => (isOwnProfile ? state.feed.posts.filter((p) => p.isSaved) : []));
+  const savedPosts = isOwnProfile ? feedPosts.filter((p) => p.isSaved) : [];
 
   const gridItems = (activeTab === 'saved' ? savedPosts : userPosts).map((p) => ({
     id: p.id,
@@ -45,7 +46,7 @@ export default function ProfileScreen() {
   }));
 
   const handleMessage = async () => {
-    const conversation = await dispatch(startConversation(userId)).unwrap();
+    const conversation = await startConversation(userId);
     navigation.navigate(ROUTES.CHAT_ROOM, { conversationId: conversation.id });
   };
 
@@ -77,7 +78,7 @@ export default function ProfileScreen() {
           isOwnProfile={isOwnProfile}
           isFollowing={isFollowing}
           onEditProfile={() => navigation.navigate(ROUTES.EDIT_PROFILE)}
-          onFollowToggle={() => dispatch(toggleFollowUser(userId))}
+          onFollowToggle={() => toggleFollowUser(userId)}
           onMessage={handleMessage}
           onMorePress={() => setSheetVisible(true)}
         />

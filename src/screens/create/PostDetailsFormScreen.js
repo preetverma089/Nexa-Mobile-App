@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, Image, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useDispatch } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
 import { ROUTES } from '../../constants/routes';
-import { createPost } from '../../redux/slices/feedSlice';
+import { useFeed } from '../../context/FeedContext';
 import { users } from '../../constants/mockData';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
@@ -25,7 +23,7 @@ export default function PostDetailsFormScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
-  const dispatch = useDispatch();
+  const { createPost } = useFeed();
   const images = route.params?.images || [];
 
   const [caption, setCaption] = useState('');
@@ -49,16 +47,14 @@ export default function PostDetailsFormScreen() {
         .filter(Boolean)
         .map((t) => (t.startsWith('#') ? t : `#${t}`));
 
-      await dispatch(
-        createPost({
-          images: images.length ? images : ['https://picsum.photos/seed/newpost/1000/1200'],
-          caption,
-          hashtags,
-          location,
-          audience,
-          taggedIds,
-        }),
-      ).unwrap();
+      await createPost({
+        images: images.length ? images : ['https://picsum.photos/seed/newpost/1000/1200'],
+        caption,
+        hashtags,
+        location,
+        audience,
+        taggedIds,
+      });
 
       navigation.reset({ index: 0, routes: [{ name: ROUTES.MAIN }] });
     } finally {

@@ -1,9 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
-
-import { useTheme } from '../../theme/ThemeProvider';
-import { setThemeMode, selectThemeMode } from '../../redux/slices/themeSlice';
+import { useTheme, useAppTheme } from '../../theme/ThemeProvider';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import Header from '../../components/common/Header';
@@ -17,8 +14,7 @@ const OPTIONS = [
 
 export default function SettingsAppearanceScreen() {
   const theme = useTheme();
-  const dispatch = useDispatch();
-  const mode = useSelector(selectThemeMode);
+  const { mode, setThemeMode } = useAppTheme();
 
   return (
     <ScreenContainer>
@@ -29,7 +25,7 @@ export default function SettingsAppearanceScreen() {
           return (
             <Pressable
               key={option.key}
-              onPress={() => dispatch(setThemeMode(option.key))}
+              onPress={() => setThemeMode(option.key)}
               style={[
                 styles.card,
                 { backgroundColor: theme.colors.card, borderColor: active ? theme.colors.primary : theme.colors.border },

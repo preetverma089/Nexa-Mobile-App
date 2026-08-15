@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, Image, StyleSheet } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
 import { launchImageLibrary } from 'react-native-image-picker';
 
 import { useTheme } from '../../theme/ThemeProvider';
-import { signup, clearAuthError } from '../../redux/slices/authSlice';
+import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import { isValidEmail, isValidPhone, isValidPassword, passwordsMatch } from '../../utils/validators';
 import ScreenContainer from '../../components/common/ScreenContainer';
@@ -15,8 +14,7 @@ import Icon from '../../components/common/Icon';
 
 export default function SignupScreen({ navigation }) {
   const theme = useTheme();
-  const dispatch = useDispatch();
-  const { status, error } = useSelector((state) => state.auth);
+  const { status, error, signup, clearAuthError } = useAuth();
 
   const [form, setForm] = useState({
     fullName: '',
@@ -43,7 +41,7 @@ export default function SignupScreen({ navigation }) {
   };
 
   const handleSignup = async () => {
-    dispatch(clearAuthError());
+    clearAuthError();
     const errors = {};
     if (form.fullName.trim().length < 2) errors.fullName = 'Enter your full name';
     if (!isValidEmail(form.email)) errors.email = 'Enter a valid email';
@@ -60,17 +58,16 @@ export default function SignupScreen({ navigation }) {
     if (Object.keys(errors).length > 0) return;
 
     try {
-      await dispatch(
-        signup({
-          fullName: form.fullName,
-          email: form.email,
-          // phone: form.phone,
-          password: form.password
-        }),
-      ).unwrap();
-      navigation.getParent()?.reset({ index: 0, routes: [{ name: ROUTES.MAIN }] });
+      await signup({
+        fullName: form.fullName,
+        email: form.email,
+        // phone: form.phone,
+        password: form.password,
+      });
+      // No manual navigation needed - RootNavigator watches isAuthenticated
+      // and automatically swaps to the Main stack when it flips to true.
     } catch (e) {
-      // surfaced via redux state
+      // surfaced via context state
     }
   };
 

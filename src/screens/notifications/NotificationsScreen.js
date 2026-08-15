@@ -1,29 +1,25 @@
 import React, { useEffect, useMemo } from 'react';
 import { View, Text, SectionList, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 
 import { useTheme } from '../../theme/ThemeProvider';
 import { ROUTES } from '../../constants/routes';
-import {
-  fetchNotifications,
-  markAllNotificationsRead,
-  markNotificationRead,
-  selectNotifications,
-} from '../../redux/slices/notificationSlice';
-import { selectUserById } from '../../redux/slices/userSlice';
+import { useNotification } from '../../context/NotificationContext';
+import { useUser } from '../../context/UserContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import EmptyState from '../../components/common/EmptyState';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import NotificationCard from '../../components/notifications/NotificationCard';
 
-function NotificationRow({ notification, navigation, dispatch }) {
-  const user = useSelector((state) => selectUserById(state, notification.userId));
+function NotificationRow({ notification, navigation }) {
+  const { selectUserById } = useUser();
+  const { markNotificationRead } = useNotification();
+  const user = selectUserById(notification.userId);
 
   const handlePress = () => {
-    dispatch(markNotificationRead(notification.id));
+    markNotificationRead(notification.id);
     if (notification.type === 'message') {
       navigation.navigate(ROUTES.CHATS_TAB);
     } else if (notification.postId) {
@@ -56,13 +52,12 @@ function groupBySection(items) {
 export default function NotificationsScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
-  const dispatch = useDispatch();
-  const notifications = useSelector(selectNotifications);
-  const status = useSelector((state) => state.notification.status);
+  const { items: notifications, status, fetchNotifications, markAllNotificationsRead } = useNotification();
 
   useEffect(() => {
-    dispatch(fetchNotifications());
-  }, [dispatch]);
+    fetchNotifications();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const sections = useMemo(() => groupBySection(notifications), [notifications]);
 
@@ -70,7 +65,7 @@ export default function NotificationsScreen() {
     <ScreenContainer edges={['top']}>
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.colors.text }]}>Notifications</Text>
-        <Text style={{ color: theme.colors.primary, fontWeight: '600', fontSize: 13 }} onPress={() => dispatch(markAllNotificationsRead())}>
+        <Text style={{ color: theme.colors.primary, fontWeight: '600', fontSize: 13 }} onPress={markAllNotificationsRead}>
           Mark all read
         </Text>
       </View>
@@ -86,7 +81,7 @@ export default function NotificationsScreen() {
               {section.title}
             </Text>
           )}
-          renderItem={({ item }) => <NotificationRow notification={item} navigation={navigation} dispatch={dispatch} />}
+          renderItem={({ item }) => <NotificationRow notification={item} navigation={navigation} />}
           ListEmptyComponent={
             <EmptyState icon="bell" title="No notifications" description="When something happens, you'll see it here." />
           }

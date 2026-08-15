@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
-import { login, loginWithProvider, clearAuthError } from '../../redux/slices/authSlice';
+import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import { isEmailOrPhone } from '../../utils/validators';
 import ScreenContainer from '../../components/common/ScreenContainer';
@@ -14,35 +12,34 @@ import Icon from '../../components/common/Icon';
 
 export default function LoginScreen({ navigation }) {
   const theme = useTheme();
-  const dispatch = useDispatch();
-  const { status, error } = useSelector((state) => state.auth);
-  const [identifier, setIdentifier] = useState('');
+  const { status, error, login, loginWithProvider, clearAuthError } = useAuth();
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [fieldErrors, setFieldErrors] = useState({});
 
   const handleLogin = async () => {
-    dispatch(clearAuthError());
+    clearAuthError();
     const errors = {};
-    if (!isEmailOrPhone(identifier)) errors.identifier = 'Enter a valid email or phone number';
+    if (!isEmailOrPhone(email)) errors.email = 'Enter a valid email or phone number';
     if (password.length < 1) errors.password = 'Password is required';
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
     try {
-      await dispatch(login({ identifier, password, rememberMe })).unwrap();
-      navigation.getParent()?.reset({ index: 0, routes: [{ name: ROUTES.MAIN }] });
+      await login({ email, password });
+      // No manual navigation needed - RootNavigator watches isAuthenticated
+      // and automatically swaps to the Main stack when it flips to true.
     } catch (e) {
-      // error is already surfaced via redux state
+      // error is already surfaced via context state
     }
   };
 
   const handleProviderLogin = async (provider) => {
     try {
-      await dispatch(loginWithProvider(provider)).unwrap();
-      navigation.getParent()?.reset({ index: 0, routes: [{ name: ROUTES.MAIN }] });
+      await loginWithProvider(provider);
     } catch (e) {
-      // error is already surfaced via redux state
+      // error is already surfaced via context state
     }
   };
 
@@ -56,11 +53,11 @@ export default function LoginScreen({ navigation }) {
 
         <CustomInput
           label="Email or Phone"
-          value={identifier}
-          onChangeText={setIdentifier}
+          value={email}
+          onChangeText={setEmail}
           placeholder="you@example.com"
           icon="mail"
-          error={fieldErrors.identifier}
+          error={fieldErrors.email}
           style={{ marginTop: 28 }}
         />
         <CustomInput

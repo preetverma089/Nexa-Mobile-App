@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, Image, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
 import { launchImageLibrary } from 'react-native-image-picker';
 
 import { useTheme } from '../../theme/ThemeProvider';
 import { ROUTES } from '../../constants/routes';
-import { fetchContacts, selectContacts, createGroupChat } from '../../redux/slices/chatSlice';
+import { useChat } from '../../context/ChatContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import Header from '../../components/common/Header';
@@ -19,8 +18,7 @@ import Icon from '../../components/common/Icon';
 export default function NewGroupScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
-  const dispatch = useDispatch();
-  const contacts = useSelector(selectContacts);
+  const { contacts, fetchContacts, createGroupChat } = useChat();
 
   const [step, setStep] = useState('members'); // members | details
   const [query, setQuery] = useState('');
@@ -30,8 +28,9 @@ export default function NewGroupScreen() {
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchContacts());
-  }, [dispatch]);
+    fetchContacts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const filtered = contacts.filter(
     (c) => !query || c.fullName.toLowerCase().includes(query.toLowerCase()),
@@ -53,9 +52,11 @@ export default function NewGroupScreen() {
   const handleCreate = async () => {
     setCreating(true);
     try {
-      const { conversation } = await dispatch(
-        createGroupChat({ name: groupName.trim() || 'New Group', memberIds: selectedIds, avatar: groupAvatar }),
-      ).unwrap();
+      const { conversation } = await createGroupChat({
+        name: groupName.trim() || 'New Group',
+        memberIds: selectedIds,
+        avatar: groupAvatar,
+      });
       navigation.replace(ROUTES.CHAT_ROOM, { conversationId: conversation.id });
     } finally {
       setCreating(false);

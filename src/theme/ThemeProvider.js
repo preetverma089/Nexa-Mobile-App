@@ -1,24 +1,54 @@
-import React, { createContext, useContext, useEffect, useMemo } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import { useColorScheme } from 'react-native';
 import { DefaultTheme, DarkTheme } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { lightTheme } from './lightTheme';
 import { darkTheme } from './darkTheme';
-import { hydrateThemeMode, selectThemeMode } from '../redux/slices/themeSlice';
 
-const ThemeContext = createContext(lightTheme);
+const STORAGE_KEY = '@nexachat/theme_mode';
+
+// ----- Action types -----
+export const THEME_ACTIONS = {
+  HYDRATE: 'THEME/HYDRATE',
+  SET_MODE: 'THEME/SET_MODE',
+};
+
+const initialState = {
+  mode: 'system', // 'light' | 'dark' | 'system'
+  hydrated: false,
+};
+
+// ----- Reducer -----
+function themeReducer(state, action) {
+  switch (action.type) {
+    case THEME_ACTIONS.HYDRATE:
+      return { ...state, mode: action.payload, hydrated: true };
+    case THEME_ACTIONS.SET_MODE:
+      return { ...state, mode: action.payload };
+    default:
+      return state;
+  }
+}
+
+const AppThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  const dispatch = useDispatch();
+  const [state, dispatch] = useReducer(themeReducer, initialState);
   const systemScheme = useColorScheme();
-  const mode = useSelector(selectThemeMode);
 
   useEffect(() => {
-    dispatch(hydrateThemeMode());
-  }, [dispatch]);
+    AsyncStorage.getItem(STORAGE_KEY).then((stored) => {
+      dispatch({ type: THEME_ACTIONS.HYDRATE, payload: stored || 'system' });
+    });
+  }, []);
 
-  const isDark = mode === 'system' ? systemScheme === 'dark' : mode === 'dark';
+  const setThemeMode = useCallback(async (mode) => {
+    await AsyncStorage.setItem(STORAGE_KEY, mode);
+    dispatch({ type: THEME_ACTIONS.SET_MODE, payload: mode });
+  }, []);
+
+  const isDark = state.mode === 'system' ? systemScheme === 'dark' : state.mode === 'dark';
   const theme = isDark ? darkTheme : lightTheme;
 
   const navigationTheme = useMemo(() => {
@@ -39,19 +69,21 @@ export function ThemeProvider({ children }) {
   }, [isDark, theme]);
 
   const value = useMemo(
-    () => ({ theme, isDark, mode, navigationTheme }),
-    [theme, isDark, mode, navigationTheme],
+    () => ({ theme, isDark, mode: state.mode, navigationTheme, setThemeMode }),
+    [theme, isDark, state.mode, navigationTheme, setThemeMode],
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return <AppThemeContext.Provider value={value}>{children}</AppThemeContext.Provider>;
 }
 
 export function useAppTheme() {
-  return useContext(ThemeContext);
+  const ctx = useContext(AppThemeContext);
+  if (!ctx) throw new Error('useAppTheme must be used within ThemeProvider');
+  return ctx;
 }
 
 export function useTheme() {
-  return useContext(ThemeContext).theme;
+  return useAppTheme().theme;
 }
 
 export default ThemeProvider;

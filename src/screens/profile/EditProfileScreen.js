@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { View, ScrollView, Image, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useDispatch } from 'react-redux';
 import { launchImageLibrary } from 'react-native-image-picker';
 
 import { useTheme } from '../../theme/ThemeProvider';
 import { currentUser } from '../../constants/mockData';
-import { updateProfile } from '../../redux/slices/userSlice';
+import { useUser } from '../../context/UserContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import Header from '../../components/common/Header';
@@ -18,7 +17,7 @@ import Icon from '../../components/common/Icon';
 export default function EditProfileScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
-  const dispatch = useDispatch();
+  const { updateProfile } = useUser();
 
   const [cover, setCover] = useState(currentUser.cover);
   const [avatar, setAvatar] = useState(currentUser.avatar);
@@ -46,7 +45,7 @@ export default function EditProfileScreen() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await dispatch(updateProfile({ ...form, avatar, cover })).unwrap();
+      await updateProfile({ ...form, avatar, cover });
       navigation.goBack();
     } finally {
       setSaving(false);

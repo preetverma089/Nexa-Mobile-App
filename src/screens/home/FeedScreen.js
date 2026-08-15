@@ -1,13 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, FlatList, RefreshControl, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
 import { ROUTES } from '../../constants/routes';
-import { fetchFeed, selectFeedPosts, selectFeedStatus } from '../../redux/slices/feedSlice';
-import { fetchStories, selectStories } from '../../redux/slices/storySlice';
-import { selectUserById } from '../../redux/slices/userSlice';
+import { useFeed } from '../../context/FeedContext';
+import { useStory } from '../../context/StoryContext';
+import { useUser } from '../../context/UserContext';
 import { currentUser } from '../../constants/mockData';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
@@ -60,7 +58,8 @@ function StoriesBar({ theme, navigation, stories }) {
 }
 
 function StoryItem({ story, navigation, stories, index }) {
-  const user = useSelector((state) => selectUserById(state, story.userId));
+  const { selectUserById } = useUser();
+  const user = selectUserById(story.userId);
   if (!user) return null;
   return (
     <StoryCard
@@ -72,7 +71,8 @@ function StoryItem({ story, navigation, stories, index }) {
 }
 
 function FeedPostItem({ post, navigation, onOpenMore }) {
-  const user = useSelector((state) => selectUserById(state, post.userId));
+  const { selectUserById } = useUser();
+  const user = selectUserById(post.userId);
   if (!user) return null;
   return (
     <PostCard
@@ -88,20 +88,20 @@ function FeedPostItem({ post, navigation, onOpenMore }) {
 export default function FeedScreen() {
   const theme = useTheme();
   const navigation = useNavigation();
-  const dispatch = useDispatch();
-  const posts = useSelector(selectFeedPosts);
-  const status = useSelector(selectFeedStatus);
-  const stories = useSelector(selectStories);
+  const { posts, status, fetchFeed } = useFeed();
+  const { stories, fetchStories } = useStory();
   const [sheet, setSheet] = useState({ visible: false, post: null, mode: null });
 
   useEffect(() => {
-    dispatch(fetchFeed({ page: 1 }));
-    dispatch(fetchStories());
-  }, [dispatch]);
+    fetchFeed({ page: 1 });
+    fetchStories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleRefresh = useCallback(() => {
-    dispatch(fetchFeed({ page: 1, isRefresh: true }));
-  }, [dispatch]);
+    fetchFeed({ page: 1, isRefresh: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleOpenMore = (post, mode) => setSheet({ visible: true, post, mode });
   const closeSheet = () => setSheet({ visible: false, post: null, mode: null });

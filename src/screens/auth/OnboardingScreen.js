@@ -2,11 +2,8 @@ import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Animated, useWindowDimensions, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
-import { useDispatch } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
-import { completeOnboarding } from '../../redux/slices/authSlice';
-import { ROUTES } from '../../constants/routes';
+import { useAuth } from '../../context/AuthContext';
 import Icon from '../../components/common/Icon';
 import CustomButton from '../../components/common/CustomButton';
 
@@ -34,17 +31,18 @@ const SLIDES = [
   },
 ];
 
-export default function OnboardingScreen({ navigation }) {
+export default function OnboardingScreen() {
   const theme = useTheme();
-  const dispatch = useDispatch();
+  const { completeOnboarding } = useAuth();
   const { width } = useWindowDimensions();
   const listRef = useRef(null);
   const scrollX = useRef(new Animated.Value(0)).current;
   const [index, setIndex] = useState(0);
 
   const finish = async () => {
-    await dispatch(completeOnboarding());
-    navigation.replace(ROUTES.AUTH);
+    await completeOnboarding();
+    // No manual navigation needed - RootNavigator watches hasOnboarded
+    // and automatically swaps to the Auth (or Main) stack when it flips to true.
   };
 
   const handleNext = () => {

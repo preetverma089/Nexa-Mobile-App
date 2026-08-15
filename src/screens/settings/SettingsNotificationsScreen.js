@@ -1,9 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, StyleSheet } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
-import { selectSettings, toggleSetting } from '../../redux/slices/settingsSlice';
+import { useSettings } from '../../context/SettingsContext';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
 import Header from '../../components/common/Header';
@@ -21,8 +19,7 @@ const ROWS = [
 
 export default function SettingsNotificationsScreen() {
   const theme = useTheme();
-  const dispatch = useDispatch();
-  const settings = useSelector(selectSettings);
+  const { notifications, toggleSetting } = useSettings();
 
   return (
     <ScreenContainer>
@@ -35,8 +32,8 @@ export default function SettingsNotificationsScreen() {
               icon={row.icon}
               label={row.label}
               type="toggle"
-              value={settings.notifications[row.key]}
-              onToggle={() => dispatch(toggleSetting({ group: 'notifications', key: row.key }))}
+              value={notifications[row.key]}
+              onToggle={() => toggleSetting('notifications', row.key)}
             />
             {index < ROWS.length - 1 && <Divider inset={62} />}
           </React.Fragment>

@@ -3,10 +3,8 @@ import { View, Text, Image, TextInput, Pressable, StyleSheet } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
-import { useDispatch } from 'react-redux';
-
 import { useTheme } from '../../theme/ThemeProvider';
-import { createStory } from '../../redux/slices/storySlice';
+import { useStory } from '../../context/StoryContext';
 import Icon from '../../components/common/Icon';
 import CustomButton from '../../components/common/CustomButton';
 
@@ -20,7 +18,7 @@ const GRADIENTS = [
 
 export default function CreateStoryScreen({ navigation }) {
   const theme = useTheme();
-  const dispatch = useDispatch();
+  const { createStory } = useStory();
   const [mode, setMode] = useState('text'); // text | media
   const [imageUri, setImageUri] = useState(null);
   const [caption, setCaption] = useState('');
@@ -54,7 +52,7 @@ export default function CreateStoryScreen({ navigation }) {
   const handlePost = async () => {
     setPosting(true);
     try {
-      await dispatch(createStory({ type: mode === 'media' ? 'image' : 'text', url: imageUri, caption })).unwrap();
+      await createStory({ type: mode === 'media' ? 'image' : 'text', url: imageUri, caption });
       navigation.goBack();
     } finally {
       setPosting(false);

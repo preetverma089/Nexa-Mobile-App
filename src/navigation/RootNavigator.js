@@ -7,8 +7,6 @@ import OnboardingScreen from '../screens/auth/OnboardingScreen';
 import AuthNavigator from './AuthNavigator';
 import MainTabNavigator from './MainTabNavigator';
 
-// Screens pushed above the tab bar so it's hidden while the user is deep
-// in a flow (chat room, calls, settings, create-post, etc).
 import PostDetailsScreen from '../screens/home/PostDetailsScreen';
 import CommentsScreen from '../screens/home/CommentsScreen';
 import HashtagFeedScreen from '../screens/home/HashtagFeedScreen';
@@ -43,54 +41,69 @@ import SettingsHelpScreen from '../screens/settings/SettingsHelpScreen';
 import BlockedUsersScreen from '../screens/settings/BlockedUsersScreen';
 import ActiveSessionsScreen from '../screens/settings/ActiveSessionsScreen';
 
+import { useAuth } from '../context/AuthContext';
+
 const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
+  const { isAuthenticated, isHydrated, hasOnboarded } = useAuth();
+
+  console.log('AUTH STATE:', { isHydrated, hasOnboarded, isAuthenticated });
+
+  if (!isHydrated) {
+    return <SplashScreen />;
+  }
+
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={ROUTES.SPLASH}>
-      <Stack.Screen name={ROUTES.SPLASH} component={SplashScreen} />
-      <Stack.Screen name={ROUTES.ONBOARDING} component={OnboardingScreen} />
-      <Stack.Screen name={ROUTES.AUTH} component={AuthNavigator} />
-      <Stack.Screen name={ROUTES.MAIN} component={MainTabNavigator} />
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {!hasOnboarded ? (
+        <Stack.Screen name={ROUTES.ONBOARDING} component={OnboardingScreen} />
+      ) : !isAuthenticated ? (
+        <Stack.Screen name={ROUTES.AUTH} component={AuthNavigator} />
+      ) : (
+        <>
+          <Stack.Screen name={ROUTES.MAIN} component={MainTabNavigator} />
 
-      <Stack.Screen name={ROUTES.POST_DETAILS} component={PostDetailsScreen} />
-      <Stack.Screen name={ROUTES.COMMENTS} component={CommentsScreen} options={{ presentation: 'modal' }} />
-      <Stack.Screen name={ROUTES.HASHTAG_FEED} component={HashtagFeedScreen} />
-      <Stack.Screen
-        name={ROUTES.STORY_VIEWER}
-        component={StoryViewerScreen}
-        options={{ animation: 'fade', presentation: 'transparentModal' }}
-      />
-      <Stack.Screen name={ROUTES.CREATE_STORY} component={CreateStoryScreen} options={{ presentation: 'fullScreenModal' }} />
-      <Stack.Screen name={ROUTES.SEARCH} component={SearchScreen} />
-      <Stack.Screen name={ROUTES.DISCOVER} component={DiscoverScreen} />
-      <Stack.Screen name={ROUTES.USER_PROFILE} component={ProfileScreen} />
-      <Stack.Screen name={ROUTES.MY_PROFILE} component={ProfileScreen} />
-      <Stack.Screen name={ROUTES.EDIT_PROFILE} component={EditProfileScreen} />
+          <Stack.Screen name={ROUTES.POST_DETAILS} component={PostDetailsScreen} />
+          <Stack.Screen name={ROUTES.COMMENTS} component={CommentsScreen} options={{ presentation: 'modal' }} />
+          <Stack.Screen name={ROUTES.HASHTAG_FEED} component={HashtagFeedScreen} />
+          <Stack.Screen
+            name={ROUTES.STORY_VIEWER}
+            component={StoryViewerScreen}
+            options={{ animation: 'fade', presentation: 'transparentModal' }}
+          />
+          <Stack.Screen name={ROUTES.CREATE_STORY} component={CreateStoryScreen} options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen name={ROUTES.SEARCH} component={SearchScreen} />
+          <Stack.Screen name={ROUTES.DISCOVER} component={DiscoverScreen} />
+          <Stack.Screen name={ROUTES.USER_PROFILE} component={ProfileScreen} />
+          <Stack.Screen name={ROUTES.MY_PROFILE} component={ProfileScreen} />
+          <Stack.Screen name={ROUTES.EDIT_PROFILE} component={EditProfileScreen} />
 
-      <Stack.Screen name={ROUTES.CHAT_ROOM} component={ChatRoomScreen} />
-      <Stack.Screen name={ROUTES.NEW_CHAT} component={NewChatScreen} options={{ presentation: 'modal' }} />
-      <Stack.Screen name={ROUTES.NEW_GROUP} component={NewGroupScreen} options={{ presentation: 'modal' }} />
-      <Stack.Screen name={ROUTES.GROUP_INFO} component={GroupInfoScreen} />
-      <Stack.Screen name={ROUTES.CHAT_MEDIA} component={ChatMediaScreen} />
-      <Stack.Screen name={ROUTES.AUDIO_CALL} component={AudioCallScreen} options={{ presentation: 'fullScreenModal' }} />
-      <Stack.Screen name={ROUTES.VIDEO_CALL} component={VideoCallScreen} options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen name={ROUTES.CHAT_ROOM} component={ChatRoomScreen} />
+          <Stack.Screen name={ROUTES.NEW_CHAT} component={NewChatScreen} options={{ presentation: 'modal' }} />
+          <Stack.Screen name={ROUTES.NEW_GROUP} component={NewGroupScreen} options={{ presentation: 'modal' }} />
+          <Stack.Screen name={ROUTES.GROUP_INFO} component={GroupInfoScreen} />
+          <Stack.Screen name={ROUTES.CHAT_MEDIA} component={ChatMediaScreen} />
+          <Stack.Screen name={ROUTES.AUDIO_CALL} component={AudioCallScreen} options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen name={ROUTES.VIDEO_CALL} component={VideoCallScreen} options={{ presentation: 'fullScreenModal' }} />
 
-      <Stack.Screen name={ROUTES.CREATE_POST} component={CreatePostScreen} options={{ presentation: 'fullScreenModal' }} />
-      <Stack.Screen name={ROUTES.MEDIA_PICKER} component={MediaPickerScreen} />
-      <Stack.Screen name={ROUTES.EDIT_MEDIA} component={EditMediaScreen} />
-      <Stack.Screen name={ROUTES.POST_DETAILS_FORM} component={PostDetailsFormScreen} />
+          <Stack.Screen name={ROUTES.CREATE_POST} component={CreatePostScreen} options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen name={ROUTES.MEDIA_PICKER} component={MediaPickerScreen} />
+          <Stack.Screen name={ROUTES.EDIT_MEDIA} component={EditMediaScreen} />
+          <Stack.Screen name={ROUTES.POST_DETAILS_FORM} component={PostDetailsFormScreen} />
 
-      <Stack.Screen name={ROUTES.SETTINGS} component={SettingsScreen} />
-      <Stack.Screen name={ROUTES.SETTINGS_ACCOUNT} component={SettingsAccountScreen} />
-      <Stack.Screen name={ROUTES.SETTINGS_NOTIFICATIONS} component={SettingsNotificationsScreen} />
-      <Stack.Screen name={ROUTES.SETTINGS_PRIVACY} component={SettingsPrivacyScreen} />
-      <Stack.Screen name={ROUTES.SETTINGS_APPEARANCE} component={SettingsAppearanceScreen} />
-      <Stack.Screen name={ROUTES.SETTINGS_CHAT} component={SettingsChatScreen} />
-      <Stack.Screen name={ROUTES.SETTINGS_SECURITY} component={SettingsSecurityScreen} />
-      <Stack.Screen name={ROUTES.SETTINGS_HELP} component={SettingsHelpScreen} />
-      <Stack.Screen name={ROUTES.BLOCKED_USERS} component={BlockedUsersScreen} />
-      <Stack.Screen name={ROUTES.ACTIVE_SESSIONS} component={ActiveSessionsScreen} />
+          <Stack.Screen name={ROUTES.SETTINGS} component={SettingsScreen} />
+          <Stack.Screen name={ROUTES.SETTINGS_ACCOUNT} component={SettingsAccountScreen} />
+          <Stack.Screen name={ROUTES.SETTINGS_NOTIFICATIONS} component={SettingsNotificationsScreen} />
+          <Stack.Screen name={ROUTES.SETTINGS_PRIVACY} component={SettingsPrivacyScreen} />
+          <Stack.Screen name={ROUTES.SETTINGS_APPEARANCE} component={SettingsAppearanceScreen} />
+          <Stack.Screen name={ROUTES.SETTINGS_CHAT} component={SettingsChatScreen} />
+          <Stack.Screen name={ROUTES.SETTINGS_SECURITY} component={SettingsSecurityScreen} />
+          <Stack.Screen name={ROUTES.SETTINGS_HELP} component={SettingsHelpScreen} />
+          <Stack.Screen name={ROUTES.BLOCKED_USERS} component={BlockedUsersScreen} />
+          <Stack.Screen name={ROUTES.ACTIVE_SESSIONS} component={ActiveSessionsScreen} />
+        </>
+      )}
     </Stack.Navigator>
   );
 }

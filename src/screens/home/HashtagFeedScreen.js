@@ -1,10 +1,9 @@
 import React from 'react';
 import { FlatList } from 'react-native';
-import { useSelector } from 'react-redux';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
-import { selectFeedPosts } from '../../redux/slices/feedSlice';
-import { selectUserById } from '../../redux/slices/userSlice';
+import { useFeed } from '../../context/FeedContext';
+import { useUser } from '../../context/UserContext';
 import { ROUTES } from '../../constants/routes';
 
 import ScreenContainer from '../../components/common/ScreenContainer';
@@ -13,7 +12,8 @@ import EmptyState from '../../components/common/EmptyState';
 import PostCard from '../../components/feed/PostCard';
 
 function HashtagPost({ post, navigation }) {
-  const user = useSelector((state) => selectUserById(state, post.userId));
+  const { selectUserById } = useUser();
+  const user = selectUserById(post.userId);
   if (!user) return null;
   return (
     <PostCard
@@ -30,7 +30,8 @@ export default function HashtagFeedScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const tag = route.params?.tag || '#trending';
-  const posts = useSelector(selectFeedPosts).filter((p) => p.hashtags?.includes(tag));
+  const { posts: allPosts } = useFeed();
+  const posts = allPosts.filter((p) => p.hashtags?.includes(tag));
 
   return (
     <ScreenContainer>
